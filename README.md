@@ -41,6 +41,10 @@ Quizzes, mini-games and a full Goethe A1 mock exam (Hören, Lesen, Schreiben, Sp
 
 ## Run locally
 
+**Windows:** double-click **`Start Wortweg.bat`**. It installs dependencies on the first run, starts the app and opens it in your browser. Keep the window open while you study.
+
+Or from a terminal:
+
 ```bash
 git clone https://github.com/m-taimoor12/german-a1-trainer.git
 cd german-a1-trainer
