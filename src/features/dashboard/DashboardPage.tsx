@@ -7,7 +7,7 @@ import { useSettings } from '@/store/settings';
 import { dateKey, daysBetween, formatLongDate } from '@/lib/dates';
 import { isDue } from '@/lib/srs';
 import { levelFromXp, levelTitle } from '@/lib/xp';
-import { nextLesson, unitProgress } from '@/lib/progression';
+import { nextLesson, nextStep, unitProgress } from '@/lib/progression';
 import { ProgressBar, ProgressRing } from '@/components/ui/Progress';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
@@ -29,7 +29,7 @@ const fade = (i: number) => ({
 
 export function DashboardPage() {
   const today = dateKey();
-  const { xp, lessons, cards, activity } = useProgress();
+  const { xp, lessons, cards, activity, unitTests, dailyQuiz, exam } = useProgress();
   const streak = useProgress((s) => visibleStreak(s.streak, s.lastActiveDay));
   const { dailyGoal, examDate } = useSettings();
 
@@ -38,6 +38,7 @@ export function DashboardPage() {
   const due = Object.values(cards).filter((c) => isDue(c, today)).length;
   const learned = Object.keys(cards).length;
   const next = nextLesson(lessons);
+  const step = nextStep(lessons, unitTests, exam.levelsPassed);
   const daysLeft = daysBetween(today, examDate);
   // Show the current unit and the next two (or the last three at the end)
   const start = Math.min(Math.max((next?.unit.number ?? units.length) - 1, 0), units.length - 3);
@@ -53,12 +54,20 @@ export function DashboardPage() {
       cta: due > 0 ? 'Review' : undefined,
     },
     {
-      done: day.lessons > 0,
+      done: day.lessons > 0 && step?.kind !== 'test',
       icon: BookOpen,
-      title: next ? `Lesson: ${next.lesson.title}` : 'All lessons done 🎉',
-      body: next ? `Unit ${next.unit.number} · ${next.unit.title}` : 'New units arrive soon',
-      to: next ? `/lesson/${next.lesson.id}` : '/learn',
-      cta: next ? 'Start' : undefined,
+      title: step?.kind === 'lesson' ? `Lesson: ${step.lesson.title}` : step?.kind === 'test' ? `Unit ${step.unit.number} test` : step?.kind === 'exam' ? 'A1 final exam' : 'A1 complete 🎉',
+      body: step?.kind === 'lesson' ? `Unit ${step.unit.number} · ${step.unit.title}` : step?.kind === 'test' ? 'Pass 70% to open the next unit' : step?.kind === 'exam' ? 'All units passed: time for the final exam!' : 'Level A2 is unlocked',
+      to: step?.kind === 'lesson' ? `/lesson/${step.lesson.id}` : step?.kind === 'test' ? `/test/${step.unit.id}` : '/exam',
+      cta: step ? 'Start' : undefined,
+    },
+    {
+      done: dailyQuiz[today] !== undefined,
+      icon: Sparkles,
+      title: 'Daily quiz',
+      body: dailyQuiz[today] !== undefined ? `Done: ${dailyQuiz[today]}%` : '12 questions from your words, with all answers at the end',
+      to: '/quiz/daily',
+      cta: dailyQuiz[today] !== undefined ? undefined : 'Quiz',
     },
     {
       done: day.spoken >= SPEAK_GOAL,
@@ -168,6 +177,20 @@ export function DashboardPage() {
             </li>
           ))}
         </ol>
+      </motion.section>
+
+      {/* Quick links */}
+      <motion.section {...fade(4)} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {[
+          { to: '/topics', emoji: '🧩', label: 'Topics' },
+          { to: '/games', emoji: '🎮', label: 'Games' },
+          { to: '/exam', emoji: '🎓', label: 'Exam trainer' },
+          { to: '/plan', emoji: '📅', label: 'Study plan' },
+        ].map((q) => (
+          <Link key={q.to} to={q.to} className="card flex items-center gap-3 p-3.5 font-semibold transition hover:-translate-y-0.5">
+            <span className="text-2xl" aria-hidden>{q.emoji}</span>{q.label}
+          </Link>
+        ))}
       </motion.section>
 
       {/* Units overview */}

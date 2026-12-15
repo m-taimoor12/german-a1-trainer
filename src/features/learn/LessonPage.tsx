@@ -1,31 +1,53 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react';
 import { findLesson, units } from '@/content';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { isLessonUnlocked } from '@/lib/progression';
 import { stopSpeaking } from '@/lib/speech';
 import { ProgressBar } from '@/components/ui/Progress';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { WordCard } from '@/components/learning/WordCard';
 import { GrammarView } from '@/features/grammar/GrammarView';
-import { buildQuestions, type Question } from './lesson/questions';
-import { QuestionCard } from './lesson/QuestionCard';
-import { LessonResults } from './lesson/LessonResults';
+import type { Lesson, Unit } from '@/types/content';
+import { buildQuiz } from '@/features/quiz/build';
+import { QuizPlayer, scoreOf } from '@/features/quiz/QuizPlayer';
+import { QuizResults } from '@/features/quiz/QuizResults';
+import type { AnswerRecord, Question } from '@/features/quiz/types';
 
 type Phase = 'learn' | 'practice' | 'done';
+
+/** Practice questions for a lesson: grammar checks, or a varied mix for words. */
+export function lessonQuestions(lesson: Lesson, unit: Unit): Question[] {
+  if (lesson.kind === 'grammar') {
+    return buildQuiz({
+      words: [],
+      checks: lesson.checks.map((check, i) => ({ check, id: `chk:${lesson.id}:${i}` })),
+      count: lesson.checks.length,
+      grammarShare: 1,
+    });
+  }
+  const pool = unit.lessons.flatMap((l) => (l.kind === 'grammar' ? [] : l.words));
+  return buildQuiz({
+    words: lesson.words,
+    count: Math.min(12, lesson.words.length + 2),
+    withMatch: lesson.words.length >= 6,
+    pool: pool.length >= 8 ? pool : undefined,
+  });
+}
 
 /** Full-screen lesson: learn the cards (or grammar), practise, then see results. */
 export function LessonPage() {
   const { lessonId = '' } = useParams();
   const found = findLesson(lessonId);
   const done = useProgress((s) => s.lessons);
+  const tests = useProgress((s) => s.unitTests);
   const unlockAll = useSettings((s) => s.unlockAll);
 
   if (!found) return <Navigate to="/learn" replace />;
-  if (!isLessonUnlocked(found.unit, found.index, done, unlockAll)) return <Navigate to={`/learn/${found.unit.id}`} replace />;
+  if (!isLessonUnlocked(found.unit, found.index, done, unlockAll, tests)) return <Navigate to={`/learn/${found.unit.id}`} replace />;
 
   // Key by lesson id so moving to the next lesson starts fresh state
   return <LessonRunner key={lessonId} found={found} />;
@@ -34,33 +56,27 @@ export function LessonPage() {
 function LessonRunner({ found }: { found: NonNullable<ReturnType<typeof findLesson>> }) {
   const { lesson, unit, index } = found;
   const completeLesson = useProgress((s) => s.completeLesson);
+  const recordAnswers = useProgress((s) => s.recordAnswers);
 
   const [phase, setPhase] = useState<Phase>('learn');
   const [step, setStep] = useState(0);
-  const [questions, setQuestions] = useState<Question[]>(() => buildQuestions(lesson, unit));
-  const [qIndex, setQIndex] = useState(0);
-  const [firstTry, setFirstTry] = useState<Record<string, boolean>>({});
-  const [result, setResult] = useState<{ score: number; xp: number; newWords: number } | null>(null);
-  const requeued = useRef(new Set<string>());
+  const [round, setRound] = useState(0);
+  const [result, setResult] = useState<{ records: AnswerRecord[]; score: number; xp: number } | null>(null);
+  const finished = useRef(false);
 
   const words = lesson.kind === 'grammar' ? [] : lesson.words;
   const safeStep = Math.min(step, Math.max(words.length - 1, 0));
   const learnSteps = lesson.kind === 'grammar' ? 1 : words.length;
-  const baseCount = useMemo(() => questions.length - requeued.current.size, [questions]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const questions = useMemo(() => lessonQuestions(lesson, unit), [lesson, unit, round]);
 
+  const isLastLesson = index === unit.lessons.length - 1;
   const nextHref = useMemo(() => {
     if (unit.lessons[index + 1]) return `/lesson/${unit.lessons[index + 1].id}`;
-    const nextUnit = units.find((u) => u.number === unit.number + 1);
-    return nextUnit ? `/lesson/${nextUnit.lessons[0].id}` : null;
+    return `/test/${unit.id}`; // after the last lesson comes the unit test
   }, [unit, index]);
 
-  // Overall progress across both phases
-  const progress =
-    phase === 'learn'
-      ? (step / learnSteps) * 0.5
-      : phase === 'practice'
-        ? 0.5 + (Object.keys(firstTry).length / Math.max(baseCount, 1)) * 0.5
-        : 1;
+  const progress = phase === 'learn' ? (safeStep / learnSteps) * 0.5 : phase === 'practice' ? 0.5 : 1;
 
   const startPractice = () => {
     if (phase !== 'learn') return;
@@ -68,49 +84,24 @@ function LessonRunner({ found }: { found: NonNullable<ReturnType<typeof findLess
     setPhase('practice');
   };
 
-  const finished = useRef(false);
-  const finish = (answers: Record<string, boolean>) => {
+  const onFinish = (records: AnswerRecord[]) => {
     if (finished.current) return; // never record the same attempt twice
     finished.current = true;
-    const total = Object.keys(answers).length || 1;
-    const right = Object.values(answers).filter(Boolean).length;
-    const score = Math.round((right / total) * 100);
-    const before = useProgress.getState().cards;
-    const newWords = words.filter((w) => !before[w.id]).length;
+    const score = scoreOf(records);
+    recordAnswers(records.map((r) => ({ wordId: r.question.word?.id, correct: r.correct })));
     const xp = completeLesson(lesson.id, score, words.map((w) => w.id));
-    setResult({ score, xp, newWords });
+    setResult({ records, score, xp });
     setPhase('done');
   };
 
-  const onAnswer = useCallback(
-    (correct: boolean) => {
-      const q = questions[qIndex];
-      const answers = q.id in firstTry ? firstTry : { ...firstTry, [q.id]: correct };
-      setFirstTry(answers);
-
-      let queue = questions;
-      // A missed question comes back once at the end of the lesson
-      if (!correct && !requeued.current.has(q.id)) {
-        requeued.current.add(q.id);
-        queue = [...questions, { ...q, id: q.id }];
-        setQuestions(queue);
-      }
-      if (qIndex + 1 < queue.length) setQIndex(qIndex + 1);
-      else finish(answers);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [questions, qIndex, firstTry],
-  );
-
   const retry = () => {
     finished.current = false;
-    requeued.current = new Set();
-    setQuestions(buildQuestions(lesson, unit));
-    setQIndex(0);
-    setFirstTry({});
     setResult(null);
+    setRound((r) => r + 1);
     setPhase('practice');
   };
+
+  const nextUnit = units.find((u) => u.number === unit.number + 1);
 
   return (
     <div className="app-bg flex min-h-dvh flex-col">
@@ -133,9 +124,7 @@ function LessonRunner({ found }: { found: NonNullable<ReturnType<typeof findLess
         <AnimatePresence mode="wait">
           {phase === 'learn' && lesson.kind !== 'grammar' && (
             <motion.div key={`w-${safeStep}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }} className="flex flex-1 flex-col">
-              <p className="mb-3 text-center text-sm font-medium text-ink-400">
-                Word {safeStep + 1} of {words.length}
-              </p>
+              <p className="mb-3 text-center text-sm font-medium text-ink-400">Word {safeStep + 1} of {words.length}</p>
               <WordCard word={words[safeStep]} />
               <div className="mt-5 flex gap-3">
                 <Button variant="secondary" size="lg" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={safeStep === 0} aria-label="Previous word">
@@ -162,22 +151,24 @@ function LessonRunner({ found }: { found: NonNullable<ReturnType<typeof findLess
             </motion.div>
           )}
 
-          {phase === 'practice' && questions[qIndex] && (
-            <motion.div key={`q-${qIndex}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }} className="flex flex-1 flex-col">
-              <QuestionCard question={questions[qIndex]} onContinue={onAnswer} />
+          {phase === 'practice' && (
+            <motion.div key={`practice-${round}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col">
+              <QuizPlayer questions={questions} onFinish={onFinish} retryWrong />
             </motion.div>
           )}
 
           {phase === 'done' && result && (
             <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-1 flex-col">
-              <LessonResults
-                score={result.score}
-                xp={result.xp}
-                newWords={result.newWords}
-                nextHref={nextHref}
-                unitHref={`/learn/${unit.id}`}
-                onRetry={retry}
-              />
+              <QuizResults records={result.records} score={result.score} xp={result.xp}>
+                <ButtonLink to={nextHref} size="lg" block>
+                  {isLastLesson ? `Take the Unit ${unit.number} test` : 'Next lesson'} <ArrowRight size={18} />
+                </ButtonLink>
+                <div className="flex gap-2.5">
+                  <Button variant="secondary" className="flex-1" onClick={retry}><RotateCcw size={16} /> Repeat</Button>
+                  <ButtonLink to={`/learn/${unit.id}`} variant="secondary" className="flex-1">Unit overview</ButtonLink>
+                </div>
+                {isLastLesson && nextUnit && <p className="text-center text-xs text-ink-400">Pass the unit test to open Unit {nextUnit.number}.</p>}
+              </QuizResults>
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,17 +1,33 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, Flame, House, Languages, Mic, RotateCcw, Settings } from 'lucide-react';
+import { BookOpen, CalendarDays, Dumbbell, Flame, GraduationCap, House, Languages, LayoutGrid, Mic, RotateCcw, Settings, Sigma } from 'lucide-react';
 import { useEffect } from 'react';
 import { useProgress, visibleStreak } from '@/store/progress';
 import { levelFromXp, levelTitle } from '@/lib/xp';
 import { ProgressBar } from '@/components/ui/Progress';
 import { cn } from '@/lib/utils';
 
+/** Bottom bar on phones */
 const NAV = [
   { to: '/', label: 'Home', icon: House, end: true },
   { to: '/learn', label: 'Learn', icon: BookOpen },
+  { to: '/practice', label: 'Practice', icon: Dumbbell },
+  { to: '/review', label: 'Review', icon: RotateCcw },
+  { to: '/speak', label: 'Speak', icon: Mic },
+];
+
+/** Full sidebar on desktop */
+const SIDEBAR = [
+  { to: '/', label: 'Home', icon: House, end: true },
+  { to: '/learn', label: 'Learn', icon: BookOpen },
+  { to: '/topics', label: 'Topics', icon: LayoutGrid },
+  { to: '/practice', label: 'Practice', icon: Dumbbell },
+  { to: '/exam', label: 'Exam trainer', icon: GraduationCap },
   { to: '/review', label: 'Review', icon: RotateCcw },
   { to: '/speak', label: 'Speak', icon: Mic },
   { to: '/words', label: 'Words', icon: Languages },
+  { to: '/grammar', label: 'Grammar', icon: Sigma },
+  { to: '/plan', label: 'Study plan', icon: CalendarDays },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export function Brand({ className }: { className?: string }) {
@@ -67,15 +83,15 @@ export function AppShell() {
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-ink-100 bg-paper/80 px-5 py-6 backdrop-blur lg:flex dark:border-ink-800 dark:bg-paper-dark/80">
         <Brand />
-        <nav className="mt-10 flex flex-col gap-1" aria-label="Main">
-          {[...NAV, { to: '/settings', label: 'Settings', icon: Settings }].map(({ to, label, icon: Icon, end }) => (
+        <nav className="mt-8 flex flex-col gap-0.5 overflow-y-auto" aria-label="Main">
+          {SIDEBAR.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.95rem] font-medium transition',
+                  'flex items-center gap-3 rounded-xl px-3 py-2 text-[0.93rem] font-medium transition',
                   isActive
                     ? 'bg-ink-900 text-paper shadow-sm dark:bg-paper dark:text-ink-900'
                     : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-paper',
@@ -87,7 +103,7 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto pt-4">
           <StatsMini />
         </div>
       </aside>

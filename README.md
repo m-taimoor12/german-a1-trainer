@@ -8,22 +8,31 @@ Learn German A1 with picture flashcards, a pronunciation checker, spaced repetit
 
 ## Features
 
-- 🎙️ **Pronunciation check**: say a word into your mic and see right away whether a German listener would understand you, what was heard, and which words were missed (Web Speech API, Chrome/Edge)
-- 🖼️ **Picture flashcards**: every word has a picture, natural German audio (normal and slow), an example sentence and pronunciation tips
-- 🎨 **Gender colours**: **der** blue, **die** rose, **das** green, plural violet, always shown with the article text so colour is never the only cue
-- 🧩 **Long words in parts**: tap each syllable, or "build it up" from the end (*gung → di·gung → schul·di·gung → Ent·schul·di·gung*)
-- 🧠 **Memory hints** for every word: English look-alikes, word-building and little stories
-- 🔁 **Spaced repetition**: learned words come back exactly when you are about to forget them (SM-2 variant tuned for exam prep)
-- 🧩 **Practice after every lesson**: meaning, recall, listening and der/die/das questions; missed questions come back once at the end
-- 📐 **Visual grammar**: interactive number builder (*ein-und-zwanzig*), tappable alphabet, family tree that speaks "Das ist meine Mutter", conjugation tables with audio
-- 📅 **Exam dashboard**: countdown to the exam, daily XP goal, streak, levels and a "today's plan" checklist
-- 📚 **Word list**: search every word in German or English, filter by unit and type
-- 🌗 **Light and dark mode**, responsive from phones to desktops, keyboard shortcuts (1–4 to answer, Enter to continue, Space to reveal)
-- 💾 **Private by design**: progress stays in your browser, with export/import for backups
+**Learn**
+- 🖼️ **Picture flashcards** with natural German audio (normal and slow), example sentences and tips
+- 🧩 **Long words in parts**: tap each syllable or "build it up" from the end (*gung → di·gung → schul·di·gung → Ent·schul·di·gung*)
+- 🧠 **A memory hint for every word**: English look-alikes, word-building and little stories
+- 🎨 **Gender colours**: **der** blue, **die** rose, **das** green, plural violet (always with the article text)
+- 📐 **Visual grammar**: number builder, clock trainer, family tree, tappable alphabet, conjugation tables
+- 🗂️ **20 topic sections**: family, numbers (with count-along and counting tricks), days, months & seasons, time, weather, colours, food, clothes, body, jobs …
+
+**Practise**
+- ✅ **Quiz engine with 10 question types**: meaning, recall, listening, der/die/das, plural, typing, dictation, sentence order, match the pairs, true/false
+- 🗓️ **Daily quiz** built from your due and weak words, with **every answer and the correct solution** at the end
+- 🎯 **Weak-words practice** from your mistakes, and **spaced-repetition review**
+- 🎮 **7 games**: Der·Die·Das race, Memory, Zahlen hunt, Uhrzeit, Sentence builder, Word scramble, Sprich schnell!
+- 🎙️ **Pronunciation check** with the microphone (Web Speech API, Chrome/Edge), plus **12 tricky-sound drills** (ü, ö, ch, r, z, ei/ie …) with minimal pairs
+- 💬 **8 role-play dialogues** and 📚 **7 stories** with tap-to-translate
+
+**Progress & exam**
+- 📝 **Unit tests**: pass 70% to open the next unit; a retry uses different questions
+- 🎓 **A1 final exam (Goethe A1 format)**: Hören, Lesen, Schreiben, Sprechen, 100 points, pass 60; **a new random paper every attempt**; passing unlocks Level A2 on the level map
+- 📅 **Study plan** day by day until the exam, dashboard with countdown, daily goal, streak and levels
+- 📱 **Installable and offline** (PWA), light/dark mode, keyboard shortcuts, progress export/import
 
 ## Course content: the full A1 syllabus
 
-**12 units · 53 lessons · 467 words and phrases · 17 grammar lessons · 106 grammar questions.** Every word has a picture, audio and a memory hint; 240 long words are also taught syllable by syllable.
+**12 units · 54 lessons · 479 words and phrases · 17 grammar lessons · 106 grammar questions.** Every word has a picture, audio and a memory hint; 240 long words are also taught syllable by syllable.
 
 | Unit | Topic | Grammar |
 | --- | --- | --- |
@@ -40,7 +49,6 @@ Learn German A1 with picture flashcards, a pronunciation checker, spaced repetit
 | 11 · Arbeit & Wetter | Jobs, weather | Perfekt (*habe gespielt, bin gefahren*) |
 | 12 · Termine & Nachrichten | Appointments, forms, emails | dates, writing a short email |
 
-Quizzes, mini-games and a full Goethe A1 mock exam (Hören, Lesen, Schreiben, Sprechen) are on the [roadmap](docs/PLAN.md).
 
 ## Tech stack
 
@@ -49,6 +57,7 @@ Quizzes, mini-games and a full Goethe A1 mock exam (Hören, Lesen, Schreiben, Sp
 - **Zustand** (persisted to localStorage) for progress and settings
 - **Motion** for animations, **Lucide** icons
 - **Web Speech API** for German text-to-speech and speech recognition
+- **vite-plugin-pwa** for install and offline use
 - **Vitest** unit tests, **GitHub Actions** deploy to GitHub Pages
 
 ## Run locally
@@ -77,13 +86,18 @@ src/
 │   └── layout/          # App shell (sidebar + bottom nav), error boundary
 ├── features/
 │   ├── dashboard/       # Exam countdown, daily goal, today's plan
-│   ├── learn/           # Course path, unit page, lesson player (+ questions, results)
+│   ├── learn/           # Level map, course path, unit page, lesson player
+│   ├── quiz/            # Quiz engine, question views, daily quiz, unit tests
+│   ├── topics/          # Topic sections and their visual widgets
+│   ├── games/           # 7 learning games
+│   ├── practice/        # Practice hub, sounds, dialogues, stories, grammar, study plan
+│   ├── exam/            # A1 exam: random paper, sections, scoring
 │   ├── grammar/         # Grammar renderer and interactive widgets
 │   ├── review/          # Spaced-repetition review
 │   ├── speak/           # Pronunciation trainer
 │   ├── words/           # Searchable word list
 │   └── settings/        # Theme, voice, goals, backup
-├── content/             # All German content, one file per unit
+├── content/             # All German content: units, topics, sounds, dialogues, stories, exam bank
 ├── lib/                 # srs, speech, pronunciation scoring, numbers, dates, xp
 ├── store/               # Zustand stores (progress, settings)
 ├── styles/              # Tailwind theme and base styles

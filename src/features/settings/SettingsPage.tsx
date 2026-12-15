@@ -37,8 +37,9 @@ export function SettingsPage() {
   ];
 
   const exportProgress = () => {
-    const { xp, streak, lastActiveDay, activity, lessons, cards, pronunciation } = useProgress.getState();
-    const blob = new Blob([JSON.stringify({ xp, streak, lastActiveDay, activity, lessons, cards, pronunciation }, null, 2)], { type: 'application/json' });
+    const { xp, streak, lastActiveDay, activity, lessons, cards, pronunciation, mistakes, unitTests, dailyQuiz, games, exam, done } = useProgress.getState();
+    const data = { xp, streak, lastActiveDay, activity, lessons, cards, pronunciation, mistakes, unitTests, dailyQuiz, games, exam, done };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `wortweg-progress-${new Date().toISOString().slice(0, 10)}.json`;

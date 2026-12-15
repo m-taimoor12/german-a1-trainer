@@ -31,16 +31,19 @@ export function whenVoicesReady(): Promise<SpeechSynthesisVoice[]> {
 export interface SpeakOptions {
   rate?: number;
   voiceURI?: string | null;
+  /** 0.5–2; used to make a second speaker sound different in dialogues */
+  pitch?: number;
   onEnd?: () => void;
 }
 
-export function speak(text: string, { rate = 0.9, voiceURI, onEnd }: SpeakOptions = {}): void {
+export function speak(text: string, { rate = 0.9, voiceURI, pitch = 1, onEnd }: SpeakOptions = {}): void {
   if (!ttsSupported) return;
   const synth = window.speechSynthesis;
   synth.cancel(); // stop anything already playing
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'de-DE';
   u.rate = rate;
+  u.pitch = pitch;
   const voices = germanVoices();
   const voice = voices.find((v) => v.voiceURI === voiceURI) ?? voices[0];
   if (voice) u.voice = voice;
@@ -154,4 +157,52 @@ export function listenErrorMessage(err: ListenError): string {
     default:
       return 'Something went wrong with the microphone. Try again.';
   }
+}
+
+/**
+ * Listen for longer speech (e.g. introducing yourself) until stop() is called
+ * or the speaker pauses for a while. Resolves with everything that was said.
+ */
+export function listenLong(): ListenHandle {
+  const Ctor = getRecognitionCtor();
+  if (!Ctor) return { result: Promise.reject<string[]>('not-supported'), stop() {}, abort() {} };
+  const rec = new Ctor();
+  rec.lang = 'de-DE';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.continuous = true;
+  const parts: string[] = [];
+
+  const result = new Promise<string[]>((resolve, reject) => {
+    let failed = false;
+    rec.onresult = (e) => {
+      // Continuous mode returns every final phrase so far; keep the latest list
+      parts.length = 0;
+      for (let i = 0; i < e.results.length; i++) parts.push(e.results[i][0].transcript.trim());
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech' && parts.length) return;
+      failed = true;
+      reject((({ 'not-allowed': 'not-allowed', 'service-not-allowed': 'not-allowed', 'no-speech': 'no-speech', network: 'network', aborted: 'aborted' } as Record<string, ListenError>)[e.error]) ?? 'other');
+    };
+    rec.onend = () => {
+      if (failed) return;
+      if (parts.length) resolve([parts.join(' ')]);
+      else reject('no-speech');
+    };
+  });
+
+  stopSpeaking();
+  rec.start();
+  return { result, stop: () => rec.stop(), abort: () => rec.abort() };
+}
+
+/** Play several lines one after another, each with its own pitch (two-person dialogues). */
+export function speakScript(lines: { text: string; pitch?: number }[], { rate = 0.9, voiceURI, onEnd }: SpeakOptions = {}): void {
+  const go = (i: number) => {
+    if (i >= lines.length) { onEnd?.(); return; }
+    const l = lines[i];
+    speak(l.text, { rate, voiceURI, pitch: l.pitch, onEnd: () => setTimeout(() => go(i + 1), 350) });
+  };
+  go(0);
 }

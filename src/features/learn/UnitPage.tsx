@@ -1,9 +1,9 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, Lock, MessageSquareText, Play, Puzzle, Target } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, ClipboardCheck, Lock, MessageSquareText, Play, Puzzle, Target } from 'lucide-react';
 import { findUnit, unitWords } from '@/content';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
-import { isLessonUnlocked, isUnitUnlocked, unitProgress } from '@/lib/progression';
+import { isLessonUnlocked, isUnitTestOpen, isUnitUnlocked, UNIT_TEST_PASS, unitProgress } from '@/lib/progression';
 import { ProgressBar } from '@/components/ui/Progress';
 import { ButtonLink } from '@/components/ui/Button';
 import { GermanWord, WordPicture } from '@/components/learning/WordBits';
@@ -21,9 +21,12 @@ export function UnitPage() {
   const { unitId = '' } = useParams();
   const unit = findUnit(unitId);
   const lessons = useProgress((s) => s.lessons);
+  const tests = useProgress((s) => s.unitTests);
   const unlockAll = useSettings((s) => s.unlockAll);
 
-  if (!unit || !isUnitUnlocked(unit, lessons, unlockAll)) return <Navigate to="/learn" replace />;
+  if (!unit || !isUnitUnlocked(unit, lessons, unlockAll, tests)) return <Navigate to="/learn" replace />;
+  const test = tests[unit.id];
+  const testOpen = isUnitTestOpen(unit, lessons, unlockAll, tests);
 
   const p = unitProgress(unit, lessons);
   const words = unitWords(unit);
@@ -62,7 +65,7 @@ export function UnitPage() {
         <ol className="space-y-2.5">
           {unit.lessons.map((lesson, i) => {
             const done = lessons[lesson.id];
-            const open = isLessonUnlocked(unit, i, lessons, unlockAll);
+            const open = isLessonUnlocked(unit, i, lessons, unlockAll, tests);
             const meta = kindMeta[lesson.kind];
             return (
               <li key={lesson.id} className={cn('card flex items-center gap-4 p-4', !open && 'opacity-55')}>
@@ -92,6 +95,28 @@ export function UnitPage() {
             );
           })}
         </ol>
+
+        {/* Unit test: opens after the last lesson, passing opens the next unit */}
+        <div className={cn('mt-3 flex items-center gap-4 rounded-[var(--radius-card)] border-2 p-4', test?.passed ? 'border-das/40 bg-das/5' : testOpen ? 'border-gold-500 bg-gold-500/8' : 'border-dashed border-ink-200 dark:border-ink-800')}>
+          <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl', test?.passed ? 'bg-das/15 text-das' : 'bg-gold-500/20 text-gold-600')}>
+            {test?.passed ? <Check size={20} /> : <ClipboardCheck size={20} />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">Unit {unit.number} test</p>
+            <p className="text-sm text-ink-500 dark:text-ink-300">
+              {test?.passed
+                ? `Passed with ${test.best}% ✅`
+                : testOpen
+                  ? `15 questions · pass ${UNIT_TEST_PASS}% to open the next unit${test ? ` · best ${test.best}%` : ''}`
+                  : 'Finish all lessons to open the test'}
+            </p>
+          </div>
+          {testOpen ? (
+            <ButtonLink to={`/test/${unit.id}`} size="sm" variant={test?.passed ? 'secondary' : 'gold'}>{test?.passed ? 'Retake' : 'Start test'}</ButtonLink>
+          ) : (
+            <Lock size={18} className="text-ink-300" aria-label="Locked" />
+          )}
+        </div>
       </section>
 
       <section>

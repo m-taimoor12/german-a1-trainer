@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { findTopic, topicWords } from '@/content/topics';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, CircleCheck, CircleX, Mic, RotateCcw } from 'lucide-react';
 import { allWords, findWord, units } from '@/content';
@@ -38,10 +40,15 @@ function pickWords(cards: Record<string, unknown>, scores: Record<string, { best
 export function SpeakPage() {
   const cards = useProgress((s) => s.cards);
   const scores = useProgress((s) => s.pronunciation);
+  const [params] = useSearchParams();
+  const topic = findTopic(params.get('topic') ?? '');
   const [round, setRound] = useState(0);
   // Pick once per round (not on every score update)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const words = useMemo(() => pickWords(cards, scores), [round]);
+  const words = useMemo(
+    () => (topic ? shuffle(topicWords(topic)).slice(0, ROUND) : pickWords(cards, scores)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [round, topic?.id],
+  );
   const [pos, setPos] = useState(0);
   const [results, setResults] = useState<Record<string, Verdict>>({});
 
@@ -68,7 +75,7 @@ export function SpeakPage() {
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader
-        eyebrow="Aussprache-Trainer"
+        eyebrow={topic ? `Aussprache · ${topic.emoji} ${topic.titleEn}` : 'Aussprache-Trainer'}
         title="Speak"
         description="Listen, then say the word into your microphone. I'll tell you if a German listener would understand you."
       />

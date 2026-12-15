@@ -29,11 +29,16 @@ Level A1 ─┬─ Unit 1 ─ lessons → practice → Unit test (pass 70%) ─�
 | # | Session | Status |
 | --- | --- | --- |
 | 1 | Setup, design system, dashboard, lesson player, picture flashcards with audio, pronunciation check, spaced-repetition review, Units 1–3, deploy, Windows launcher | ✅ Done |
-| 2 | Quiz engine (multiple choice, type the answer, fill the gap, listen & type, der/die/das, sentence order, matching, true/false). **Daily quiz with full results review.** **Unit tests** that unlock the next unit. Tricky-sounds practice (ü, ö, ä, ch, r, z, ei/ie). **Syllable trainer for long words + memory hints**, added to Units 1–3 too. Units 4–6 | ⏳ Next |
-| 3 | Games: Der/Die/Das sorter, Memory match (picture ↔ word), Sentence builder, Zahlen hunt, Uhrzeit (clock), Word scramble, "Sprich schnell!" speaking race. Units 7–9 | |
-| 4 | Units 10–12. Dialogues (role-play with the app as partner), short reading stories with tap-to-translate, visual grammar reference (case chart, verb tables, prepositions scene) | |
-| 5 | **Levels + A1 Final Exam:** level map (A1 → A2 → B1), Goethe-format exam (Hören, Lesen, Schreiben, Sprechen) with timer, random paper each attempt from the question bank, pass 60% unlocks A2, detailed result review | |
-| 6 | 20-day study plan to the exam, weak-topic practice, PWA (install + offline), more tests, polish, README | |
+| 2 | Quiz engine (multiple choice, type the answer, fill the gap, listen & type, der/die/das, sentence order, matching, true/false). **Daily quiz with full results review.** **Unit tests** that unlock the next unit. Tricky-sounds practice (ü, ö, ä, ch, r, z, ei/ie). **Syllable trainer for long words + memory hints**, added to Units 1–3 too. Units 4–6 | ✅ Done |
+| 3 | Games: Der/Die/Das sorter, Memory match (picture ↔ word), Sentence builder, Zahlen hunt, Uhrzeit (clock), Word scramble, "Sprich schnell!" speaking race. Units 7–9 | ✅ Done |
+| 4 | Units 10–12. Dialogues (role-play with the app as partner), short reading stories with tap-to-translate, visual grammar reference (case chart, verb tables, prepositions scene) | ✅ Done |
+| 5 | **Levels + A1 Final Exam:** level map (A1 → A2 → B1), Goethe-format exam (Hören, Lesen, Schreiben, Sprechen) with timer, random paper each attempt from the question bank, pass 60% unlocks A2, detailed result review | ✅ Done |
+| 6 | 20-day study plan to the exam, weak-topic practice, PWA (install + offline), more tests, polish, README | ✅ Done |
+
+All six sessions are complete (December 2026). Extra beyond the plan: 20 topic sections with
+counting/day/weather/time widgets, weak-words practice and a grammar cheat sheet.
+
+Next: add the teacher's material (`teacher-material/`, kept private), then A2 content after the A1 exam.
 
 ## Units (A1 syllabus, Goethe A1 topics)
 
