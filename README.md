@@ -11,6 +11,8 @@ Learn German A1 with picture flashcards, a pronunciation checker, spaced repetit
 - 🎙️ **Pronunciation check**: say a word into your mic and see right away whether a German listener would understand you, what was heard, and which words were missed (Web Speech API, Chrome/Edge)
 - 🖼️ **Picture flashcards**: every word has a picture, natural German audio (normal and slow), an example sentence and pronunciation tips
 - 🎨 **Gender colours**: **der** blue, **die** rose, **das** green, plural violet, always shown with the article text so colour is never the only cue
+- 🧩 **Long words in parts**: tap each syllable, or "build it up" from the end (*gung → di·gung → schul·di·gung → Ent·schul·di·gung*)
+- 🧠 **Memory hints** for every word: English look-alikes, word-building and little stories
 - 🔁 **Spaced repetition**: learned words come back exactly when you are about to forget them (SM-2 variant tuned for exam prep)
 - 🧩 **Practice after every lesson**: meaning, recall, listening and der/die/das questions; missed questions come back once at the end
 - 📐 **Visual grammar**: interactive number builder (*ein-und-zwanzig*), tappable alphabet, family tree that speaks "Das ist meine Mutter", conjugation tables with audio
@@ -19,14 +21,24 @@ Learn German A1 with picture flashcards, a pronunciation checker, spaced repetit
 - 🌗 **Light and dark mode**, responsive from phones to desktops, keyboard shortcuts (1–4 to answer, Enter to continue, Space to reveal)
 - 💾 **Private by design**: progress stays in your browser, with export/import for backups
 
-## Course content (v0.1)
+## Course content: the full A1 syllabus
 
-| Unit | Topic | Lessons |
+**12 units · 53 lessons · 467 words and phrases · 17 grammar lessons · 106 grammar questions.** Every word has a picture, audio and a memory hint; 240 long words are also taught syllable by syllable.
+
+| Unit | Topic | Grammar |
 | --- | --- | --- |
-| 1 · Hallo! | Greetings, introductions, countries, *sein*, alphabet | 5 |
-| 2 · Zahlen | Numbers 0–1000, age, phone numbers, prices | 4 |
-| 3 · Familie | Family, *haben*, *mein / meine* | 4 |
-| 4–12 | Food, home, time, free time, shopping, city, health, work, appointments | coming next |
+| 1 · Hallo! | Greetings, introductions, countries, alphabet | *sein*, pronouns, W-questions |
+| 2 · Zahlen | Numbers 0–1000, age, phone numbers, prices | building numbers (*einundzwanzig*) |
+| 3 · Familie | Family and people | *haben*, *mein / meine* |
+| 4 · Essen & Trinken | Food, drinks, café | accusative, *kein*, *möchten* |
+| 5 · Wohnen | Rooms, furniture, describing a flat | gender endings, plurals, *er/sie/es* |
+| 6 · Zeit & Alltag | Time, days, seasons, daily routine | telling the time, *am/um/im*, separable verbs |
+| 7 · Freizeit | Hobbies, making plans | *gern/lieber*, *können/müssen/wollen* |
+| 8 · Einkaufen & Kleidung | Clothes, colours, shops | *gefallen/passen*, *ihn/sie/es* |
+| 9 · Stadt & Verkehr | Places, transport, directions | dative with *mit, zu, in, nach* |
+| 10 · Körper & Gesundheit | Body, doctor | imperative, *tut weh* |
+| 11 · Arbeit & Wetter | Jobs, weather | Perfekt (*habe gespielt, bin gefahren*) |
+| 12 · Termine & Nachrichten | Appointments, forms, emails | dates, writing a short email |
 
 Quizzes, mini-games and a full Goethe A1 mock exam (Hören, Lesen, Schreiben, Sprechen) are on the [roadmap](docs/PLAN.md).
 

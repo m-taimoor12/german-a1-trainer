@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, BookOpen, Check, Flame, GraduationCap, Mic, RotateCcw, Sparkles, Trophy } from 'lucide-react';
-import { units } from '@/content';
+import { totalLessons, units } from '@/content';
 import { useProgress, todayActivity, visibleStreak } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { dateKey, daysBetween, formatLongDate } from '@/lib/dates';
@@ -39,6 +39,9 @@ export function DashboardPage() {
   const learned = Object.keys(cards).length;
   const next = nextLesson(lessons);
   const daysLeft = daysBetween(today, examDate);
+  // Show the current unit and the next two (or the last three at the end)
+  const start = Math.min(Math.max((next?.unit.number ?? units.length) - 1, 0), units.length - 3);
+  const nearbyUnits = units.slice(start, start + 3);
 
   const plan = [
     {
@@ -96,8 +99,8 @@ export function DashboardPage() {
               <p className="mt-1 text-sm text-ink-200">{formatLongDate(examDate)}</p>
             </div>
             <ProgressRing
-              // Share of all A1 lessons finished (12 units × ~4 lessons)
-              value={units.reduce((a, u) => a + unitProgress(u, lessons).completed, 0) / 48}
+              // Share of all A1 lessons finished
+              value={units.reduce((a, u) => a + unitProgress(u, lessons).completed, 0) / totalLessons}
               size={84}
               trackClass="stroke-white/10"
               label="Course progress"
@@ -176,7 +179,7 @@ export function DashboardPage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {units.map((u) => {
+          {nearbyUnits.map((u) => {
             const p = unitProgress(u, lessons);
             return (
               <Link key={u.id} to={`/learn/${u.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">

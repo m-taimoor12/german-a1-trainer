@@ -11,6 +11,7 @@ import { ProgressBar } from '@/components/ui/Progress';
 import { ArticleBadge, GermanWord, WordPicture } from '@/components/learning/WordBits';
 import { SpeakButton } from '@/components/learning/SpeakButton';
 import { PronounceCheck } from '@/components/learning/PronounceCheck';
+import { SyllableTrainer } from '@/components/learning/SyllableTrainer';
 import { cn, shuffle, spokenText } from '@/lib/utils';
 import type { Word } from '@/types/content';
 
@@ -95,6 +96,7 @@ export function SpeakPage() {
               <p className="mt-1.5 text-ink-500 dark:text-ink-300">{word.en}</p>
               {word.tip && <p className="mt-2 max-w-sm text-sm text-ink-400">💡 {word.tip}</p>}
               <div className="mt-5"><SpeakButton text={spokenText(word)} size="lg" withSlow autoPlay /></div>
+              {word.parts && <div className="mt-5 flex w-full justify-center"><SyllableTrainer word={word} /></div>}
               <div className="mt-6 w-full border-t border-ink-100 pt-5 dark:border-ink-800">
                 <PronounceCheck word={word} onResult={onResult} />
               </div>

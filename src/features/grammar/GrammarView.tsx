@@ -6,12 +6,14 @@ import { cn } from '@/lib/utils';
 import { AlphabetGrid } from './widgets/AlphabetGrid';
 import { NumberExplorer } from './widgets/NumberExplorer';
 import { FamilyTree, Possessives } from './widgets/FamilyWidgets';
+import { ClockWidget } from './widgets/ClockWidget';
 
 const widgets: Record<GrammarWidget, () => React.ReactElement> = {
   alphabet: AlphabetGrid,
   'number-explorer': NumberExplorer,
   'family-tree': FamilyTree,
   possessives: Possessives,
+  clock: ClockWidget,
 };
 
 /** Renders a grammar lesson's explanation blocks. */
@@ -71,7 +73,7 @@ function Block({ block }: { block: GrammarBlock }) {
                     {row.map((cell, c) => (
                       <td
                         key={c}
-                        lang={/english|meaning|sounds|note|built|number/i.test(block.headers[c]) ? 'en' : 'de'}
+                        lang={/english|meaning|sounds|note|built|number|literally|used with|level|use$|part|gender|person|how to/i.test(block.headers[c]) ? 'en' : 'de'}
                         className={cn(
                           'px-4 py-2.5',
                           c === block.accentColumn ? 'font-display text-lg font-semibold text-gold-600 dark:text-gold-400' : c === 0 ? 'font-medium' : 'text-ink-500 dark:text-ink-300',

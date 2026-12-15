@@ -9,3 +9,6 @@ Thumbs.db
 .idea/
 coverage/
 .claude/
+
+# Teacher material stays private (may be copyrighted); only lessons written from it are published
+/teacher-material/

@@ -5,6 +5,7 @@ import { genderOf, genderStyles } from './gender';
 import { ArticleBadge, GermanWord, WordPicture } from './WordBits';
 import { SpeakButton } from './SpeakButton';
 import { PronounceCheck } from './PronounceCheck';
+import { MemoryHint, SyllableTrainer } from './SyllableTrainer';
 
 /** Full picture flashcard used when a word is introduced. */
 export function WordCard({ word, autoPlay = true, showPronounce = true }: {
@@ -46,8 +47,11 @@ export function WordCard({ word, autoPlay = true, showPronounce = true }: {
           <SpeakButton text={spokenText(word)} size="lg" withSlow autoPlay={autoPlay} />
         </div>
 
+        {word.parts && <div className="mt-6 flex w-full justify-center"><SyllableTrainer word={word} /></div>}
+        {word.memory && <MemoryHint text={word.memory} className={word.parts ? 'mt-3' : 'mt-6'} />}
+
         {word.example && (
-          <div className="mt-6 flex w-full max-w-md items-center gap-3 rounded-2xl bg-ink-50 px-4 py-3 text-left dark:bg-ink-800/60">
+          <div className="mt-3 flex w-full max-w-md items-center gap-3 rounded-2xl bg-ink-50 px-4 py-3 text-left dark:bg-ink-800/60">
             <div className="min-w-0 flex-1">
               <p lang="de" className="font-medium text-ink-800 dark:text-ink-50">{word.example.de}</p>
               <p className="text-sm text-ink-500 dark:text-ink-300">{word.example.en}</p>

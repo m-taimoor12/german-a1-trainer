@@ -5,6 +5,8 @@ import { newCard, review } from '@/lib/srs';
 import { addDays, daysBetween } from '@/lib/dates';
 import { levelFromXp, xpForLevel } from '@/lib/xp';
 import { units, allWords } from '@/content';
+import { everydayTime, officialTime } from '@/lib/time';
+import { suffixFromParts } from '@/components/learning/SyllableTrainer';
 
 describe('German numbers', () => {
   it.each([
@@ -121,5 +123,58 @@ describe('content integrity', () => {
     for (const w of allWords) {
       expect(Boolean(w.emoji || w.display), w.id).toBe(true);
     }
+  });
+});
+
+describe('telling the time', () => {
+  it.each([
+    [9, 0, 'neun'], [9, 15, 'Viertel nach neun'], [9, 30, 'halb zehn'], [9, 45, 'Viertel vor zehn'],
+    [9, 25, 'fünf vor halb zehn'], [12, 30, 'halb eins'], [13, 10, 'zehn nach eins'], [23, 50, 'zehn vor zwölf'],
+  ])('%i:%i → %s', (h, m, text) => {
+    expect(everydayTime(h, m)).toBe(text);
+  });
+
+  it('says official times with the 24-hour clock', () => {
+    expect(officialTime(21, 20)).toBe('einundzwanzig Uhr zwanzig');
+    expect(officialTime(1, 0)).toBe('ein Uhr');
+    expect(officialTime(8, 5)).toBe('acht Uhr fünf');
+  });
+});
+
+describe('syllables and memory hints', () => {
+  const letters = (s: string) => s.replace(/[^\p{L}]/gu, '').toLowerCase();
+
+  it('every word has a memory hint', () => {
+    const missing = allWords.filter((w) => !w.memory?.trim()).map((w) => w.id);
+    expect(missing).toEqual([]);
+  });
+
+  it('syllable parts spell the word exactly', () => {
+    const broken = allWords
+      .filter((w) => w.parts && letters(w.parts.join('')) !== letters(w.de))
+      .map((w) => `${w.id}: ${w.parts!.join('·')} ≠ ${w.de}`);
+    expect(broken).toEqual([]);
+  });
+
+  it('builds the word up from the end', () => {
+    const parts = ['Auf', 'Wie', 'der', 'se', 'hen'];
+    expect(suffixFromParts('Auf Wiedersehen!', parts, 4)).toBe('hen');
+    expect(suffixFromParts('Auf Wiedersehen!', parts, 2)).toBe('dersehen');
+    expect(suffixFromParts('Auf Wiedersehen!', parts, 0)).toBe('Auf Wiedersehen');
+  });
+});
+
+describe('A1 syllabus coverage', () => {
+  it('has all 12 units with lessons, words and grammar checks', () => {
+    expect(units).toHaveLength(12);
+    for (const u of units) {
+      expect(u.lessons.length, u.id).toBeGreaterThanOrEqual(4);
+      expect(u.lessons.some((l) => l.kind === 'grammar'), u.id).toBe(true);
+    }
+    expect(allWords.length).toBeGreaterThan(400);
+  });
+
+  it('nouns with an article never also say pluralOnly', () => {
+    expect(allWords.filter((w) => w.article && w.pluralOnly).map((w) => w.id)).toEqual([]);
   });
 });

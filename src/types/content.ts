@@ -30,6 +30,13 @@ export interface Word {
   example?: Example;
   /** Short tip, e.g. a pronunciation hint */
   tip?: string;
+  /**
+   * Syllables for long words, e.g. ["Ent", "schul", "di", "gung"].
+   * Joined together (ignoring spaces and punctuation) they must spell `de`.
+   */
+  parts?: string[];
+  /** Memory hint (mnemonic) that makes the word stick */
+  memory?: string;
 }
 
 /** A single multiple-choice check question used in grammar lessons */
@@ -43,7 +50,7 @@ export interface CheckQuestion {
   explanation?: string;
 }
 
-export type GrammarWidget = 'alphabet' | 'number-explorer' | 'family-tree' | 'possessives';
+export type GrammarWidget = 'alphabet' | 'number-explorer' | 'family-tree' | 'possessives' | 'clock';
 
 export type GrammarBlock =
   | { type: 'text'; title?: string; body: string }

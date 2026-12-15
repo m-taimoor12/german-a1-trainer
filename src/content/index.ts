@@ -3,21 +3,21 @@ import type { Lesson, Unit, UpcomingUnit, Word } from '@/types/content';
 import { unit01 } from './units/01-hallo';
 import { unit02 } from './units/02-zahlen';
 import { unit03 } from './units/03-familie';
+import { unit04 } from './units/04-essen';
+import { unit05 } from './units/05-wohnen';
+import { unit06 } from './units/06-zeit';
+import { unit07 } from './units/07-freizeit';
+import { unit08 } from './units/08-einkaufen';
+import { unit09 } from './units/09-stadt';
+import { unit10 } from './units/10-gesundheit';
+import { unit11 } from './units/11-arbeit';
+import { unit12 } from './units/12-termine';
 
-export const units: Unit[] = [unit01, unit02, unit03];
+/** Level A1: all 12 units of the Goethe A1 syllabus. */
+export const units: Unit[] = [unit01, unit02, unit03, unit04, unit05, unit06, unit07, unit08, unit09, unit10, unit11, unit12];
 
-/** The rest of the A1 syllabus, added in later updates. */
-export const upcomingUnits: UpcomingUnit[] = [
-  { number: 4, title: 'Essen & Trinken', titleEn: 'Food & drink', emoji: '🍽️' },
-  { number: 5, title: 'Wohnen', titleEn: 'Home & furniture', emoji: '🛋️' },
-  { number: 6, title: 'Zeit & Alltag', titleEn: 'Time & daily routine', emoji: '⏰' },
-  { number: 7, title: 'Freizeit', titleEn: 'Free time & hobbies', emoji: '⚽' },
-  { number: 8, title: 'Einkaufen & Kleidung', titleEn: 'Shopping & clothes', emoji: '🛍️' },
-  { number: 9, title: 'Stadt & Verkehr', titleEn: 'City & transport', emoji: '🚋' },
-  { number: 10, title: 'Körper & Gesundheit', titleEn: 'Body & health', emoji: '🩺' },
-  { number: 11, title: 'Arbeit & Wetter', titleEn: 'Work & weather', emoji: '💼' },
-  { number: 12, title: 'Termine & Nachrichten', titleEn: 'Appointments & messages', emoji: '✉️' },
-];
+/** Units planned but not written yet (none for A1). */
+export const upcomingUnits: UpcomingUnit[] = [];
 
 const lessonIndex = new Map<string, { lesson: Lesson; unit: Unit; index: number }>();
 const wordIndex = new Map<string, { word: Word; unit: Unit }>();
@@ -47,6 +47,9 @@ export function findWord(id: string) {
 export function findUnit(id: string) {
   return units.find((u) => u.id === id);
 }
+
+/** Total number of lessons in the course. */
+export const totalLessons = units.reduce((n, u) => n + u.lessons.length, 0);
 
 export function unitWords(unit: Unit): Word[] {
   return unit.lessons.flatMap((l) => (l.kind === 'grammar' ? [] : l.words));

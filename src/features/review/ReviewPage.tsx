@@ -11,6 +11,7 @@ import { ProgressBar } from '@/components/ui/Progress';
 import { ArticleBadge, GermanWord, WordPicture } from '@/components/learning/WordBits';
 import { SpeakButton } from '@/components/learning/SpeakButton';
 import { PronounceCheck } from '@/components/learning/PronounceCheck';
+import { MemoryHint, SyllableTrainer } from '@/components/learning/SyllableTrainer';
 import { genderOf, genderStyles } from '@/components/learning/gender';
 import { cn, shuffle, spokenText } from '@/lib/utils';
 
@@ -122,6 +123,8 @@ export function ReviewPage() {
                 <div className="mb-2"><ArticleBadge word={word} /></div>
                 <h2 lang="de" className="font-display text-4xl font-semibold"><GermanWord word={word} /></h2>
                 <div className="mt-4"><SpeakButton text={spokenText(word)} withSlow autoPlay /></div>
+                {word.parts && <div className="mt-4 flex w-full justify-center"><SyllableTrainer word={word} /></div>}
+                {word.memory && <MemoryHint text={word.memory} className="mt-3" />}
                 <div className="mt-5 w-full border-t border-ink-100 pt-4 dark:border-ink-800">
                   <PronounceCheck word={word} compact />
                 </div>
