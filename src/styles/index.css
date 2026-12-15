@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+/* Dark mode is controlled by the `dark` class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Wortweg design tokens
+   Ink navy + warm ivory, with restrained German-flag accents.
+   Gender colours: der = blue, die = rose, das = emerald, plural = violet
+   ============================================================ */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --color-ink-50: #f4f6fa;
+  --color-ink-100: #e6eaf2;
+  --color-ink-200: #c9d1e1;
+  --color-ink-300: #9eabc4;
+  --color-ink-400: #6f7f9e;
+  --color-ink-500: #4f5f7f;
+  --color-ink-600: #3a4865;
+  --color-ink-700: #2a3650;
+  --color-ink-800: #1b2538;
+  --color-ink-900: #0f1b2d;
+  --color-ink-950: #0a1220;
+
+  --color-paper: #faf7f0;
+  --color-paper-dark: #0c1424;
+
+  --color-gold-300: #ecd48a;
+  --color-gold-400: #e0bd52;
+  --color-gold-500: #d4a72c;
+  --color-gold-600: #b08720;
+
+  --color-flag-red: #c0392b;
+
+  --color-der: #2563eb;
+  --color-die: #e11d48;
+  --color-das: #059669;
+  --color-plural: #7c3aed;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(15 27 45 / 0.04), 0 8px 24px -12px rgb(15 27 45 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(15 27 45 / 0.06), 0 18px 40px -18px rgb(15 27 45 / 0.28);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  html,
+  body {
+    /* Slide animations must never cause sideways scrolling on phones */
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-paper font-sans text-ink-900 antialiased dark:bg-paper-dark dark:text-ink-50;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-500;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-ink-100 bg-white shadow-[var(--shadow-card)]
+      dark:border-ink-800 dark:bg-ink-900;
+  }
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-400 dark:text-ink-300;
+  }
+}
+
+/* Subtle paper texture behind the app */
+.app-bg {
+  background-image:
+    radial-gradient(1000px 500px at 100% -10%, rgb(212 167 44 / 0.08), transparent 60%),
+    radial-gradient(800px 400px at -10% 0%, rgb(37 99 235 / 0.05), transparent 60%);
+}
+.dark .app-bg {
+  background-image:
+    radial-gradient(1000px 500px at 100% -10%, rgb(212 167 44 / 0.07), transparent 60%),
+    radial-gradient(800px 400px at -10% 0%, rgb(37 99 235 / 0.08), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
