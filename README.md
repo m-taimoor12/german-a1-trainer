@@ -25,8 +25,9 @@ Learn German A1 with picture flashcards, a pronunciation checker, spaced repetit
 - 💬 **8 role-play dialogues** and 📚 **7 stories** with tap-to-translate
 
 **Progress & exam**
-- 📝 **Unit tests**: pass 70% to open the next unit; a retry uses different questions
-- 🎓 **A1 final exam (Goethe A1 format)**: Hören, Lesen, Schreiben, Sprechen, 100 points, pass 60; **a new random paper every attempt**; passing unlocks Level A2 on the level map
+- 📝 **Unit tests**: pass 70% to open the next unit; a retry uses different questions (lesson checks + 96 extra grammar questions)
+- 🎓 **A1 final exam (Goethe A1 format)**: Hören, Lesen, Schreiben, Sprechen, 100 points, pass 60; **a new random paper every attempt** from a bank of ~100 items; passing unlocks Level A2 on the level map
+- 💡 **Exam guide**: format, strategies and phrases for every part
 - 📅 **Study plan** day by day until the exam, dashboard with countdown, daily goal, streak and levels
 - 📱 **Installable and offline** (PWA), light/dark mode, keyboard shortcuts, progress export/import
 

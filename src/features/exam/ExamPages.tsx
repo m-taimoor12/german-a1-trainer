@@ -15,6 +15,7 @@ import { QuizResults } from '@/features/quiz/QuizResults';
 import type { AnswerRecord } from '@/features/quiz/types';
 import { buildPaper, POINTS_PER_SECTION, SECTIONS, toSection, type SectionId } from './paper';
 import { SpeakingFeedback, SpeakingSection, WritingFeedback, WritingSection, type SpeakingReview, type WritingReview } from './OpenSections';
+import { ExamTips } from './ExamTips';
 import { cn } from '@/lib/utils';
 
 /* ======================= Exam hub ======================= */
@@ -78,6 +79,8 @@ export function ExamPage() {
           })}
         </div>
       </section>
+
+      <ExamTips />
 
       {recent.length > 0 && (
         <section>

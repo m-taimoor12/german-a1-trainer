@@ -4,13 +4,10 @@ import { topics, topicWords } from '@/content/topics';
 import { sounds } from '@/content/sounds';
 import { dialogues } from '@/content/dialogues';
 import { stories } from '@/content/stories';
-import { hoerenTeil1, hoerenTeil2, hoerenTeil3 } from '@/content/exam/hoeren';
-import { lesenTeil1, lesenTeil2, lesenTeil3 } from '@/content/exam/lesen';
-import { emailTasks, formTasks } from '@/content/exam/schreiben-sprechen';
 import { checkTyped, normalizeTyped } from '@/features/quiz/check';
 import { ALL_KINDS, buildQuiz, canAsk, wordQuestion } from '@/features/quiz/build';
 import { unitChecks } from '@/features/quiz/pickers';
-import { buildPaper, scoreEmail, scoreForm, scoreIntro, scoreQuestion, scoreRequest } from '@/features/exam/paper';
+import { buildPaper, emailTasks, formTasks, hoerenTeil1, hoerenTeil2, hoerenTeil3, lesenTeil1, lesenTeil2, lesenTeil3, questionCards, requestCards, scoreEmail, scoreForm, scoreIntro, scoreQuestion, scoreRequest } from '@/features/exam/paper';
 import { buildStudyPlan, remainingSteps } from '@/lib/studyPlan';
 import { isUnitUnlocked, nextStep } from '@/lib/progression';
 
@@ -85,7 +82,7 @@ describe('exam paper', () => {
     const first = buildPaper();
     const second = buildPaper(first.ids);
     const shared = second.hoeren.filter((q) => first.ids.includes(q.id)).length;
-    expect(shared).toBeLessThanOrEqual(3); // the bank is bigger than one paper
+    expect(shared).toBeLessThanOrEqual(1); // the bank is much bigger than one paper
   });
   it('scores the form, email and speaking tasks', () => {
     const f = formTasks[0];
@@ -99,7 +96,27 @@ describe('exam paper', () => {
   });
   it('every exam item has a valid answer', () => {
     for (const d of [...hoerenTeil1, ...hoerenTeil3]) expect(d.options[d.answer], d.id).toBeDefined();
-    expect(hoerenTeil2.length + lesenTeil1.length + lesenTeil2.length + lesenTeil3.length).toBeGreaterThan(25);
+    expect(hoerenTeil2.length + lesenTeil1.length + lesenTeil2.length + lesenTeil3.length).toBeGreaterThan(50);
+  });
+  it('item ids are unique across the whole bank', () => {
+    const ids = [...hoerenTeil1, ...hoerenTeil2, ...hoerenTeil3, ...lesenTeil1, ...lesenTeil2, ...lesenTeil3, ...formTasks, ...emailTasks].map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(questionCards.map((c) => c.word)).size).toBe(questionCards.length);
+    expect(new Set(requestCards.map((c) => c.task)).size).toBe(requestCards.length);
+  });
+  it('three papers in a row share almost nothing', () => {
+    const a = buildPaper();
+    const b = buildPaper(a.ids);
+    const c = buildPaper([...a.ids, ...b.ids]);
+    const hearC = c.hoeren.map((q) => q.id);
+    expect(hearC.filter((id) => a.ids.includes(id) || b.ids.includes(id)).length).toBeLessThanOrEqual(4);
+  });
+  it('every email model answer scores full content points', () => {
+    for (const t of emailTasks) {
+      const s = scoreEmail(t, t.model);
+      expect(s.greeting && s.closing, t.id).toBe(true);
+      expect(s.pointsCovered.every(Boolean), t.id).toBe(true);
+    }
   });
 });
 
@@ -110,6 +127,23 @@ describe('study plan', () => {
     const planned = plan.flatMap((d) => d.items.filter((i) => i.kind === 'lesson' || i.kind === 'test'));
     expect(planned).toHaveLength(remainingSteps({ lessonsDone: new Set(), testsPassed: new Set() }).length);
     expect(plan[plan.length - 1].items.some((i) => i.kind === 'mock')).toBe(true);
+  });
+});
+
+describe('extra grammar bank', () => {
+  it('every unit has 8 extra checks with valid, unique options', async () => {
+    const { extraChecks } = await import('@/content/extra-checks');
+    for (const u of units) {
+      const list = extraChecks[u.id];
+      expect(list?.length, u.id).toBe(8);
+      for (const c of list) {
+        expect(c.options[c.answer], c.prompt).toBeDefined();
+        expect(new Set(c.options).size, c.prompt).toBe(c.options.length);
+      }
+    }
+  });
+  it('unit tests draw from lesson checks plus the extra bank', () => {
+    expect(unitChecks('u4').filter((c) => c.id.startsWith('xchk:')).length).toBe(8);
   });
 });
 

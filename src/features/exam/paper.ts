@@ -1,9 +1,25 @@
 // Builds a random exam paper (Goethe A1 style) and scores the open tasks.
 // After a failed attempt, items from that attempt are avoided when possible,
 // so every retry is a new paper.
-import { hoerenTeil1, hoerenTeil2, hoerenTeil3 } from '@/content/exam/hoeren';
-import { lesenTeil1, lesenTeil2, lesenTeil3 } from '@/content/exam/lesen';
-import { emailTasks, formTasks, introPoints, questionCards, requestCards, type EmailTask, type FormTask } from '@/content/exam/schreiben-sprechen';
+import { hoerenTeil1 as h1a, hoerenTeil2 as h2a, hoerenTeil3 as h3a } from '@/content/exam/hoeren';
+import { lesenTeil1 as l1a, lesenTeil2 as l2a, lesenTeil3 as l3a } from '@/content/exam/lesen';
+import { emailTasks as ea, formTasks as fa, introPoints, questionCards as qa, requestCards as ra, type EmailTask, type FormTask } from '@/content/exam/schreiben-sprechen';
+import {
+  emailTasksMore, formTasksMore, hoerenTeil1More, hoerenTeil2More, hoerenTeil3More,
+  lesenTeil1More, lesenTeil2More, lesenTeil3More, questionCardsMore, requestCardsMore,
+} from '@/content/exam/extra-bank';
+
+/* The full item bank (first + second batch) */
+export const hoerenTeil1 = [...h1a, ...hoerenTeil1More];
+export const hoerenTeil2 = [...h2a, ...hoerenTeil2More];
+export const hoerenTeil3 = [...h3a, ...hoerenTeil3More];
+export const lesenTeil1 = [...l1a, ...lesenTeil1More];
+export const lesenTeil2 = [...l2a, ...lesenTeil2More];
+export const lesenTeil3 = [...l3a, ...lesenTeil3More];
+export const formTasks = [...fa, ...formTasksMore];
+export const emailTasks = [...ea, ...emailTasksMore];
+export const questionCards = [...qa, ...questionCardsMore];
+export const requestCards = [...ra, ...requestCardsMore];
 import { normalizeTyped } from '@/features/quiz/check';
 import { shuffle } from '@/lib/utils';
 import type { Question } from '@/features/quiz/types';
@@ -115,7 +131,7 @@ export function scoreEmail(task: EmailTask, text: string): EmailScore {
     : /^(liebe|lieber|hallo|hi)\b/.test(firstLine);
   const closing = task.formal
     ? /freundlichen gruessen|freundlichen gruss/.test(normalizeTyped(t))
-    : /gruesse|gruss|bis bald|bis dann|tschuess|liebe gruesse/.test(normalizeTyped(t));
+    : /gruesse|gruss|bis bald|bis dann|bis spaeter|bis morgen|bis (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|tschuess|\b(dein|deine)\b/.test(normalizeTyped(t));
   const words = t ? t.split(/\s+/).length : 0;
   const pointsCovered = task.points.map((p) => p.keywords.some((k) => has(t, k)));
   const points = (greeting ? 2 : 0) + (closing ? 2 : 0) + pointsCovered.filter(Boolean).length * 3 + (words >= 25 ? 2 : words >= 15 ? 1 : 0);
