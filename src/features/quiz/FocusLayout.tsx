@@ -12,7 +12,7 @@ export function FocusLayout({ title, closeTo, right, children, wide = false }: {
 }) {
   return (
     <div className="app-bg flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-ink-100 bg-paper/90 backdrop-blur dark:border-ink-800 dark:bg-paper-dark/90">
+      <header className="sticky top-0 z-20 border-b border-ink-100 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-ink-800 dark:bg-paper-dark/90">
         <div className={`mx-auto flex items-center gap-3 px-4 py-3 ${wide ? 'max-w-4xl' : 'max-w-2xl'}`}>
           <Link to={closeTo} onClick={stopSpeaking} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-xl text-ink-400 hover:bg-ink-100 hover:text-ink-900 dark:hover:bg-ink-800 dark:hover:text-paper">
             <X size={22} />

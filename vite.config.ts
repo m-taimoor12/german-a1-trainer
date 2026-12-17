@@ -5,14 +5,16 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
-// GitHub Pages serves the app from /german-a1-trainer/
-export default defineConfig({
-  base: '/german-a1-trainer/',
+// GitHub Pages serves the app from /german-a1-trainer/.
+// `--mode android` builds for the Capacitor APK: relative paths, no service worker.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'android' ? './' : '/german-a1-trainer/',
   plugins: [
     react(),
     tailwindcss(),
     // Installable app that works offline (speech recognition still needs internet)
     VitePWA({
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -46,4 +48,4 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
   },
-});
+}));

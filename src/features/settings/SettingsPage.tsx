@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Monitor, Moon, Sun, Trash2, Upload, Volume2 } from 'lucide-react';
 import { useSettings, type Theme } from '@/store/settings';
 import { useProgress } from '@/store/progress';
-import { germanVoices, recognitionSupported, speak, ttsSupported, whenVoicesReady } from '@/lib/speech';
+import { germanVoices, isNativeApp, recognitionSupported, speak, ttsSupported, whenVoicesReady } from '@/lib/speech';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
@@ -80,12 +80,12 @@ export function SettingsPage() {
         </div>
       </Section>
 
-      <Section title="German voice" description="Natural voices sound best. On Windows, Edge has very good German voices.">
+      <Section title="German voice" description={isNativeApp ? "The app speaks with your phone's German voice." : "Natural voices sound best. On Windows, Edge has very good German voices."}>
         {!ttsSupported ? (
           <p className="text-sm text-die">This browser can't play speech.</p>
         ) : (
           <>
-            <label className="block">
+            {!isNativeApp && <label className="block">
               <span className="mb-1.5 block text-sm font-semibold">Voice</span>
               <select className={field} value={s.voiceURI ?? ''} onChange={(e) => s.setVoice(e.target.value || null)}>
                 <option value="">Automatic (best available)</option>
@@ -94,7 +94,8 @@ export function SettingsPage() {
                 ))}
               </select>
               {voices.length === 0 && <span className="mt-1.5 block text-sm text-die">No German voice found. Install one in your system's language settings or use Chrome/Edge.</span>}
-            </label>
+            </label>}
+            {isNativeApp && <p className="text-sm text-ink-400">To change the voice, open Android Settings → Text-to-speech.</p>}
             <label className="block">
               <span className="mb-1.5 flex justify-between text-sm font-semibold">Speed <span className="tabular-nums text-ink-400">{s.rate.toFixed(2)}×</span></span>
               <input type="range" min={0.6} max={1.1} step={0.05} value={s.rate} onChange={(e) => s.setRate(Number(e.target.value))} className="w-full accent-gold-500" />
@@ -105,7 +106,7 @@ export function SettingsPage() {
           </>
         )}
         <p className={cn('rounded-xl px-3 py-2 text-sm', recognitionSupported ? 'bg-das/10 text-das' : 'bg-gold-500/12 text-ink-700 dark:text-ink-100')}>
-          {recognitionSupported ? '✓ Pronunciation check is available in this browser.' : 'Pronunciation check needs Chrome or Edge.'}
+          {recognitionSupported ? (isNativeApp ? '✓ Pronunciation check uses your phone\'s speech recognition (needs internet).' : '✓ Pronunciation check is available in this browser.') : 'Pronunciation check needs Chrome or Edge.'}
         </p>
       </Section>
 

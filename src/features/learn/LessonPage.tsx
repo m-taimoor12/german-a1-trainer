@@ -106,7 +106,7 @@ function LessonRunner({ found }: { found: NonNullable<ReturnType<typeof findLess
   return (
     <div className="app-bg flex min-h-dvh flex-col">
       {/* Focus-mode top bar */}
-      <header className="sticky top-0 z-20 border-b border-ink-100 bg-paper/90 backdrop-blur dark:border-ink-800 dark:bg-paper-dark/90">
+      <header className="sticky top-0 z-20 border-b border-ink-100 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-ink-800 dark:bg-paper-dark/90">
         <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-3">
           <Link to={`/learn/${unit.id}`} onClick={stopSpeaking} aria-label="Close lesson" className="grid h-10 w-10 place-items-center rounded-xl text-ink-400 hover:bg-ink-100 hover:text-ink-900 dark:hover:bg-ink-800 dark:hover:text-paper">
             <X size={22} />

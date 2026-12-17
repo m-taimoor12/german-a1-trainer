@@ -109,7 +109,7 @@ export function AppShell() {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-ink-100 bg-paper/85 px-4 py-3 backdrop-blur lg:hidden dark:border-ink-800 dark:bg-paper-dark/85">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-ink-100 bg-paper/85 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur lg:hidden dark:border-ink-800 dark:bg-paper-dark/85">
         <Brand />
         <NavLink to="/settings" aria-label="Settings" className="grid h-10 w-10 place-items-center rounded-xl text-ink-500 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800">
           <Settings size={20} />

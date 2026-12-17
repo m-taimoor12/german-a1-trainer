@@ -1,15 +1,24 @@
-// Browser speech: German text-to-speech (speechSynthesis) and
-// speech recognition (Web Speech API, best in Chrome and Edge).
+// German text-to-speech and speech recognition.
+// In the browser: Web Speech API (best in Chrome and Edge).
+// In the Android app: the phone's own speech engines through Capacitor plugins,
+// because Android's WebView does not offer the Web Speech API.
+
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+import { SpeechRecognition as NativeRecognition } from '@capacitor-community/speech-recognition';
+
+/** True inside the installed Android app (APK). */
+export const isNativeApp = Capacitor.isNativePlatform();
 
 /* ---------------- Text to speech ---------------- */
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
-export const ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+export const ttsSupported = isNativeApp || (typeof window !== 'undefined' && 'speechSynthesis' in window);
 
 /** German voices, best-sounding first (natural/online voices rank higher). */
 export function germanVoices(): SpeechSynthesisVoice[] {
-  if (!ttsSupported) return [];
+  if (isNativeApp || !ttsSupported) return [];
   const all = window.speechSynthesis.getVoices();
   if (all.length) cachedVoices = all;
   const rank = (v: SpeechSynthesisVoice) =>
@@ -19,7 +28,7 @@ export function germanVoices(): SpeechSynthesisVoice[] {
 
 /** Resolves once the browser has loaded its voice list (it loads async in Chrome). */
 export function whenVoicesReady(): Promise<SpeechSynthesisVoice[]> {
-  if (!ttsSupported) return Promise.resolve([]);
+  if (isNativeApp || !ttsSupported) return Promise.resolve([]);
   if (window.speechSynthesis.getVoices().length) return Promise.resolve(germanVoices());
   return new Promise((resolve) => {
     const done = () => resolve(germanVoices());
@@ -37,6 +46,14 @@ export interface SpeakOptions {
 }
 
 export function speak(text: string, { rate = 0.9, voiceURI, pitch = 1, onEnd }: SpeakOptions = {}): void {
+  if (isNativeApp) {
+    const done = () => onEnd?.();
+    TextToSpeech.stop()
+      .catch(() => undefined)
+      .then(() => TextToSpeech.speak({ text, lang: 'de-DE', rate, pitch, volume: 1 }))
+      .then(done, done);
+    return;
+  }
   if (!ttsSupported) return;
   const synth = window.speechSynthesis;
   synth.cancel(); // stop anything already playing
@@ -55,7 +72,8 @@ export function speak(text: string, { rate = 0.9, voiceURI, pitch = 1, onEnd }: 
 }
 
 export function stopSpeaking(): void {
-  if (ttsSupported) window.speechSynthesis.cancel();
+  if (isNativeApp) void TextToSpeech.stop().catch(() => undefined);
+  else if (ttsSupported) window.speechSynthesis.cancel();
 }
 
 /* ---------------- Speech recognition ---------------- */
@@ -84,7 +102,7 @@ function getRecognitionCtor(): RecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export const recognitionSupported = getRecognitionCtor() !== null;
+export const recognitionSupported = isNativeApp || getRecognitionCtor() !== null;
 
 export type ListenError = 'not-supported' | 'not-allowed' | 'no-speech' | 'network' | 'aborted' | 'other';
 
@@ -96,8 +114,47 @@ export interface ListenHandle {
   abort: () => void;
 }
 
+/** Android app: the phone's speech recognizer (it stops by itself after a pause). */
+function nativeListen(maxResults: number): ListenHandle {
+  let aborted = false;
+  const toError = (e: unknown): ListenError => {
+    if (aborted) return 'aborted';
+    const msg = String((e as { message?: string })?.message ?? e);
+    if (/no match|no speech|timeout|didn't understand/i.test(msg)) return 'no-speech';
+    if (/network|server/i.test(msg)) return 'network';
+    if (/permission|insufficient|denied/i.test(msg)) return 'not-allowed';
+    return 'other';
+  };
+  const result = (async (): Promise<string[]> => {
+    const perm = await NativeRecognition.requestPermissions().catch(() => null);
+    if (perm?.speechRecognition !== 'granted') throw 'not-allowed' satisfies ListenError;
+    const { available } = await NativeRecognition.available().catch(() => ({ available: false }));
+    if (!available) throw 'not-supported' satisfies ListenError;
+    stopSpeaking();
+    let matches: string[];
+    try {
+      const r = await NativeRecognition.start({ language: 'de-DE', maxResults, partialResults: false, popup: false });
+      matches = (r.matches ?? []).map((m) => m.trim()).filter(Boolean);
+    } catch (e) {
+      throw toError(e);
+    }
+    if (aborted) throw 'aborted' satisfies ListenError;
+    if (!matches.length) throw 'no-speech' satisfies ListenError;
+    return matches;
+  })();
+  return {
+    result,
+    stop: () => void NativeRecognition.stop().catch(() => undefined),
+    abort: () => {
+      aborted = true;
+      void NativeRecognition.stop().catch(() => undefined);
+    },
+  };
+}
+
 /** Listen once in German. Rejects with a ListenError. */
 export function listenOnce(): ListenHandle {
+  if (isNativeApp) return nativeListen(5);
   const Ctor = getRecognitionCtor();
   if (!Ctor) {
     return { result: Promise.reject<string[]>('not-supported'), stop() {}, abort() {} };
@@ -145,7 +202,7 @@ export function listenOnce(): ListenHandle {
 export function listenErrorMessage(err: ListenError): string {
   switch (err) {
     case 'not-supported':
-      return 'Speech check needs Chrome or Edge (desktop or Android).';
+      return isNativeApp ? 'Speech recognition is not available on this phone. Install or update the Google app.' : 'Speech check needs Chrome or Edge (desktop or Android).';
     case 'not-allowed':
       return 'Microphone access is blocked. Allow the mic in your browser settings and try again.';
     case 'no-speech':
@@ -164,6 +221,7 @@ export function listenErrorMessage(err: ListenError): string {
  * or the speaker pauses for a while. Resolves with everything that was said.
  */
 export function listenLong(): ListenHandle {
+  if (isNativeApp) return nativeListen(1);
   const Ctor = getRecognitionCtor();
   if (!Ctor) return { result: Promise.reject<string[]>('not-supported'), stop() {}, abort() {} };
   const rec = new Ctor();

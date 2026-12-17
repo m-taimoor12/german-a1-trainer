@@ -76,6 +76,17 @@ npm test           # unit tests
 npm run build      # type-check + production build
 ```
 
+## Android app (APK)
+
+The app is also wrapped as an Android app with [Capacitor](https://capacitorjs.com/). Inside the APK, speech uses the phone's own German voice and speech recognizer (Android's WebView has no Web Speech API), and all lessons work offline.
+
+Needs JDK 21 and the Android SDK (`ANDROID_HOME`):
+
+```bash
+npm run android:build   # web build for Android + Gradle → android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Project structure
 
 ```
